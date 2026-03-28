@@ -22,12 +22,13 @@ Manual Codex skill for reconciling open Salesforce opportunities from Gmail, Goo
 ## Install
 
 Clone or copy this repository into your Codex skills directory as `Salesforce-Update`.
+The repository root is the skill root, so agents can install directly from the repo URL.
 
 Example:
 
 ```bash
 mkdir -p ~/.codex/skills
-git clone https://github.com/OWNER/salesforce-update-skill.git ~/.codex/skills/Salesforce-Update
+git clone https://github.com/0xTrey/salesforce-update-skill.git ~/.codex/skills/Salesforce-Update
 ```
 
 ## Configure
