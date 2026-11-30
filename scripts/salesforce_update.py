@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -100,12 +101,25 @@ def utc_now() -> datetime:
 
 
 def ensure_dir(path: Path) -> None:
-    path.mkdir(parents=True, exist_ok=True)
+    path.mkdir(parents=True, mode=0o700, exist_ok=True)
+    path.chmod(0o700)
 
 
 def json_dump(path: Path, payload: Any) -> None:
     ensure_dir(path.parent)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=f".{path.name}.", suffix=".tmp", delete=False,
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            os.fchmod(temporary.fileno(), 0o600)
+            temporary.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def json_print(payload: Any, as_json: bool) -> None:
@@ -759,6 +773,8 @@ def cmd_init_run(args: argparse.Namespace) -> int:
     lookback_hours = args.lookback_hours or config["defaults"]["lookback_hours"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + f"-{os.urandom(3).hex()}"
     run_dir = RUN_ROOT / run_id
+    ensure_dir(RUN_ROOT.parent)
+    ensure_dir(RUN_ROOT)
     ensure_dir(run_dir)
     context = build_context(session, config, lookback_hours, args.all_open)
     plan = init_plan_template(run_id)

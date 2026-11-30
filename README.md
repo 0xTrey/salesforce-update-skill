@@ -9,6 +9,7 @@ Manual Codex skill for reconciling open Salesforce opportunities from Gmail, Goo
 - updates stage, amount, summary, next step, red flags, contact roles, and selected MEDDPICC fields
 - keeps opportunity creation gated as a manual follow-up decision
 - writes local run logs for every batch
+- keeps Salesforce run data accessible only to the account owner
 
 ## Dependencies
 
